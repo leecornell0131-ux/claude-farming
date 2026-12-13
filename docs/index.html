@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>클로드 파밍 설치 가이드</title>
+<meta name="description" content="릴스 넘기다 버튼 두 번으로 Claude 스킬·깃허브를 파밍하는 레퍼런스 보드 설치법">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--o:#FF7A3D;--o2:#FFB27A;--bg:#0C0B0A;--card:#171411;--ink:#F7F3EE;--mu:#a39990;--line:#2a2520}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,system-ui,sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased;word-break:keep-all}
+.wrap{max-width:640px;margin:0 auto;padding:28px 20px 80px}
+.pill{display:inline-block;background:var(--o);color:#170c05;font-weight:900;padding:4px 14px;border-radius:999px;font-size:14px}
+h1{font-size:36px;line-height:1.2;letter-spacing:-1.5px;font-weight:900;margin:14px 0 10px}
+h1 em{font-style:normal;color:var(--o)}
+.lead{color:#d6cdc3;font-size:17px}
+h2{font-size:24px;letter-spacing:-.8px;margin:44px 0 14px;display:flex;align-items:center;gap:10px}
+h2 .n{display:inline-flex;width:34px;height:34px;border-radius:50%;background:var(--o);color:#170c05;align-items:center;justify-content:center;font-size:18px;font-weight:900;flex:none}
+.card{background:var(--card);border-radius:20px;padding:18px 20px;box-shadow:inset 0 0 0 1px #ffffff12;margin:12px 0}
+.vid{display:block;width:100%;max-width:340px;margin:22px auto 0;border-radius:24px;box-shadow:0 30px 80px #000c,inset 0 0 0 1px #fff2}
+ul{padding-left:20px}li{margin:6px 0}
+.ing{display:grid;gap:10px}
+.ing .card{margin:0;display:flex;gap:14px;align-items:flex-start}
+.ing .ic{font-size:26px;line-height:1.2}
+.ing b{font-size:17px}.ing small{display:block;color:var(--mu);font-size:14px}
+.star{color:#ffd166;font-weight:800;white-space:nowrap}
+.opt{font-size:12px;font-weight:800;color:var(--o2);border:1px solid var(--o2);border-radius:8px;padding:1px 6px;margin-left:6px}
+pre{background:#100e0c;border-radius:16px;padding:16px;white-space:pre-wrap;word-break:break-all;font-size:14px;line-height:1.6;color:#e8dfd5;box-shadow:inset 0 0 0 1px #ffffff14;max-height:360px;overflow:auto}
+.copy{display:block;width:100%;margin-top:10px;padding:14px;border:0;border-radius:14px;background:var(--o);color:#170c05;font:inherit;font-weight:900;font-size:17px;cursor:pointer}
+.copy:active{transform:scale(.98)}
+.tabs{display:flex;gap:8px;margin:6px 0 10px}
+.tabs button{flex:1;padding:12px;border-radius:14px;border:0;background:#211c18;color:var(--mu);font:inherit;font-weight:800;cursor:pointer}
+.tabs button[aria-pressed=true]{background:#f6eee3;color:#1a120c}
+ol{padding-left:22px}ol li{margin:8px 0}
+code{background:#241f1a;padding:2px 6px;border-radius:6px;font-size:.92em}
+.muted{color:var(--mu);font-size:14px}
+.note{border-left:4px solid var(--o);padding:10px 14px;background:#1a1410;border-radius:0 12px 12px 0;margin:12px 0;font-size:15px}
+.gh{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:40px;padding:18px;border-radius:18px;background:#f6eee3;color:#1a120c;font-weight:900;text-decoration:none;font-size:18px}
+footer{margin-top:40px;color:var(--mu);font-size:13px}
+footer a{color:var(--o2)}
+a{color:var(--o2)}
+</style></head><body><div class="wrap">
+<span class="pill">클로드 파밍 EP.01</span>
+<h1>릴스 넘기다가<br><em>버튼 두 번</em>으로 스킬 파밍</h1>
+<p class="lead">인스타·유튜브에서 쓸 만한 Claude 스킬 영상을 보면 <b>공유 → 클로드 파밍</b>. PC의 Claude가 영상을 읽고, 쓸 만한 스킬·깃허브만 골라 <b>설치 후보</b>에 쌓아 둬요. 설치는 내가 두 번 눌러야만 돼요.</p>
+<video class="vid" src="demo.mp4" poster="poster.jpg" autoplay muted loop playsinline></video>
+
+<h2>🎒 준비물</h2>
+<div class="ing">
+ <div class="card"><span class="ic">🖥️</span><div><b>Windows PC</b><small>보드가 PC에서 돌아가요. 폰은 링크만 보내요.</small></div></div>
+ <div class="card"><span class="ic">🤖</span><div><b>Claude Code</b> <small>Claude Pro 이상 구독으로 로그인. 판정·파밍이 구독 사용량을 써요.</small></div></div>
+ <div class="card"><span class="ic">⬇️</span><div><b>yt-dlp</b> <span class="star">★ 21만</span><small>릴스·유튜브 영상과 자막을 받아와요.</small></div></div>
+ <div class="card"><span class="ic">🎬</span><div><b>rea-video</b> <span class="star">★ 1.8만</span><span class="opt">선택</span><small>영상을 컷 단위로 뜯어봐요. "영상 배우기" 버튼에 필요해요.</small></div></div>
+ <div class="card"><span class="ic">🔒</span><div><b>Tailscale</b><span class="opt">선택</span><small>집 밖에서도 폰 → PC로 보내려면. 집 와이파이에서만 쓰면 없어도 돼요.</small></div></div>
+</div>
+<p class="muted" style="margin-top:8px">별 수는 2026년 12월 13일 깃허브 기준이에요. ffmpeg·Python은 1단계에서 Claude가 같이 깔아요.</p>
+
+<h2><span class="n">1</span>Claude한테 설치 맡기기</h2>
+<p>PC에서 Claude Code를 열고 아래를 그대로 붙여넣으세요.</p>
+<pre id="prompt">클로드 파밍(레퍼런스 보드)을 설치해줘. 단계마다 뭘 하는지 짧게 말해주고, 아래에 없는 건 내 확인 없이 설치하지 마.
+
+1. https://github.com/leecornell0131-ux/claude-farming 저장소를 %USERPROFILE%\Documents\claude-farming 에 git clone 해줘. git이 없으면 winget install Git.Git 부터.
+2. Python 3.10 이상이 있는지 확인하고, 없으면 winget install Python.Python.3.12.
+3. yt-dlp 설치: python -m pip install -U yt-dlp
+4. ffmpeg 설치: winget install Gyan.FFmpeg
+5. (영상 배우기용) rea-video 설치: claude plugin marketplace add JuneYaooo/rea-video 와 claude plugin install rea-video@rea-video 를 실행하고, 저장소 README대로 터미널에서 rea-video 명령이 실행되게 해줘.
+6. 폰에서도 쓰게 claude-farming 폴더에 config.json 을 만들어 {"listen_host": "0.0.0.0"} 만 넣고, Windows 방화벽에서 TCP 4330 포트를 "개인" 네트워크에만 열어줘.
+7. 클로드파밍_켜기.cmd 를 실행해서 http://127.0.0.1:4330 이 열리는지 확인하고, 윈도우 시작 프로그램에 바로가기를 넣어줘.
+8. 마지막으로 보드의 [설정 → 폰 공유 단축어] 칸에 나온 "보낼 주소"를 알려줘.</pre>
+<button class="copy" data-copy="prompt">📋 프롬프트 복사</button>
+<div class="note">Claude Code가 아직 로그인 전이면 터미널에서 <code>claude</code>를 한 번 실행해 로그인하세요. 보드는 PC에 로그인된 Claude Code로 판정해요.</div>
+
+<h2><span class="n">2</span>폰에 "클로드 파밍" 버튼 만들기</h2>
+<div class="tabs"><button aria-pressed="true" data-os="ios">아이폰</button><button aria-pressed="false" data-os="and">갤럭시</button></div>
+<div class="card" id="os-ios">
+<ol>
+<li><b>단축어</b> 앱 → ＋ → 이름 <b>클로드 파밍</b>.</li>
+<li>ⓘ(세부 정보) → <b>공유 시트에서 보기</b> 켜기 → 받는 유형은 <b>URL·텍스트</b>만.</li>
+<li>동작 <b>URL</b> 추가 → 1단계 끝에 받은 "보낼 주소"를 붙여넣고, 맨 끝에 변수 <b>단축어 입력</b>을 붙이기.</li>
+<li>동작 <b>URL 콘텐츠 가져오기</b> 추가 → 방법 <b>POST</b>.</li>
+<li>동작 <b>알림 보기</b> 추가 (보냈는지 확인용).</li>
+</ol>
+</div>
+<div class="card" id="os-and" hidden>
+<ol>
+<li>플레이스토어에서 무료 앱 <b>HTTP Shortcuts</b> 설치.</li>
+<li>메뉴 → <b>변수</b> → ＋ → 종류 <b>텍스트 입력</b>, 이름 <code>link</code> → <b>공유 대화상자에서 값 받기</b> 켜기 (받을 데이터: 텍스트만).</li>
+<li>＋ → <b>일반 단축어</b> → 이름 <b>클로드 파밍</b>, 방법 <b>POST</b>, 주소는 "보낼 주소" 끝에 <code>{link}</code>.</li>
+<li>저장. 이제 인스타 공유 → <b>HTTP Shortcuts</b> → 클로드 파밍.</li>
+</ol>
+</div>
+<p class="muted">PC와 폰이 같은 와이파이면 바로 돼요. 밖에서도 쓰려면 PC·폰 둘 다 Tailscale을 켜고, 보드에 나온 100.으로 시작하는 주소를 쓰세요.</p>
+
+<h2><span class="n">3</span>파밍하기</h2>
+<ol>
+<li>릴스·쇼츠에서 쓸 만한 스킬 영상 발견 → <b>공유</b> → <b>클로드 파밍</b>.</li>
+<li>PC 보드(<code>http://127.0.0.1:4330</code>)에 카드가 생기고 Claude가 요약해요.</li>
+<li>카드의 <b>🧩 파밍</b> → 쓸 만한 스킬·깃허브가 <b>설치 후보</b> 탭에 쌓여요 (하는 일 · 나한테 맞는지).</li>
+<li><b>🔍 설치 방법 확인</b> → 공식 저장소를 다시 읽고 명령을 먼저 보여줘요 → 읽어 보고 <b>이대로 설치</b>를 두 번 눌러야 깔려요.</li>
+<li><b>🎬 영상 배우기</b>는 영상을 받아 rea-video로 컷 분해하고 편집 스타일을 평가해요.</li>
+</ol>
+<div class="note">내 프로젝트에 맞게 판단하게 하려면 보드 폴더의 <code>내_목표.md</code>와 <code>*_제안_규칙.md</code>를 내 얘기로 고치세요.</div>
+
+<h2>❓ 자주 묻는 것</h2>
+<div class="card"><b>돈이 드나요?</b><br>보드는 무료예요. 판정·파밍은 PC에 로그인된 Claude 구독 사용량을 써요. 카드마다 대략 얼마치 썼는지 보여줘요.</div>
+<div class="card"><b>남의 코드가 막 깔리진 않나요?</b><br>자동 설치는 안 해요. 공식 저장소 확인 → 명령 미리보기 → 두 번 눌러야 설치, 그리고 pip·npm·winget·git clone 같은 정해진 명령만 실행해요. 나머지는 "직접 하실 일"로 알려줘요.</div>
+<div class="card"><b>토큰이 뭔가요?</b><br>폰이 PC에 링크를 보낼 때 쓰는 비밀번호예요. 주소째로 남에게 보여주지 마세요.</div>
+<div class="card"><b>맥에서도 되나요?</b><br>지금은 Windows 기준으로 만들었어요.</div>
+
+<a class="gh" href="https://github.com/leecornell0131-ux/claude-farming">⭐ 깃허브에서 코드 보기</a>
+
+<footer>
+<p>만든 사람: <a href="https://www.instagram.com/amoo._.lab/">@amoo._.lab</a> · 개발자 아빠의 자동화 기록</p>
+<p style="margin-top:8px">함께 쓰는 도구 (각 저장소의 라이선스를 따르세요): <a href="https://github.com/yt-dlp/yt-dlp">yt-dlp</a> (Unlicense) · <a href="https://github.com/JuneYaooo/rea-video">rea-video</a> (Apache-2.0, JuneYaooo) · <a href="https://www.ffmpeg.org/">FFmpeg</a> · <a href="https://tailscale.com/">Tailscale</a> · <a href="https://github.com/Waboodoo/HTTP-Shortcuts">HTTP Shortcuts</a> (MIT) · <a href="https://github.com/orioncactus/pretendard">Pretendard</a> (OFL). Claude·Claude Code는 Anthropic의 제품이며, 이 프로젝트는 Anthropic과 관계없는 개인 프로젝트예요.</p>
+</footer>
+</div>
+<script>
+document.querySelectorAll('.copy').forEach(b=>b.onclick=async()=>{const t=document.getElementById(b.dataset.copy).innerText;try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}b.textContent='✅ 복사했어요';setTimeout(()=>b.textContent='📋 프롬프트 복사',1800)});
+document.querySelectorAll('[data-os]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-os]').forEach(x=>x.setAttribute('aria-pressed',x===b));document.getElementById('os-ios').hidden=b.dataset.os!=='ios';document.getElementById('os-and').hidden=b.dataset.os!=='and'});
+</script>
+</body></html>

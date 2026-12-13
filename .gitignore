@@ -1,0 +1,9 @@
+config.json
+data/
+분해결과/
+설치한 도구/
+설치후보.md
+협업_후보.md
+협업_가져오기*.json
+내_목표.md
+__pycache__/

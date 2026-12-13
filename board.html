@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>레퍼런스 보드</title>
+<style>
+:root{
+  --bg:#15171d;--surface:#1d2029;--surface2:#252935;--line:#323745;--txt:#eceae4;--mut:#9ca1b0;
+  --acc:#7aa2ff;--rec:#ffb02e;--ok:#4fd18b;--bad:#ff6b6b;--warn:#ffb02e;
+  --p-게임:#4fd1c5;--p-릴스:#ffb02e;--p-앱:#7aa2ff;--p-웹:#b794f6;--p-도구:#f687b3;
+  --r:12px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.55 Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.muted{color:var(--mut)}.small{font-size:13px}
+
+/* 머리 */
+header{position:sticky;top:0;z-index:20;background:rgba(21,23,29,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px 20px 10px}
+.hrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;max-width:1400px;margin:0 auto}
+h1{font-size:19px;margin:0;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+h1::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--rec);box-shadow:0 0 0 4px rgba(255,176,46,.18)}
+#sub{font-size:12.5px;color:var(--mut);max-width:1400px;margin:6px auto 0}
+.tabs{display:flex;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:3px;margin-left:auto;overflow-x:auto;max-width:100%}
+.tabs button{border:0;background:none;color:var(--mut);font-weight:700;font-size:14px;padding:7px 13px;border-radius:8px;cursor:pointer;white-space:nowrap;min-height:36px}
+.tabs button[aria-pressed=true]{background:var(--txt);color:var(--bg)}
+
+/* 입력 줄 */
+.wrap{max-width:1400px;margin:0 auto;padding:0 20px}
+.addbar{display:flex;gap:8px;margin:14px auto 0;flex-wrap:wrap}
+.addbar input{flex:1 1 260px}
+input[type=text],input[type=url],input[type=password],select{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:42px;min-width:0}
+input::placeholder{color:#6f7484}
+.btn{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;min-height:42px;white-space:nowrap}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#0d1430}
+details.settings{margin:10px auto 0;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+details.settings>summary{cursor:pointer;padding:10px 14px;font-weight:700;font-size:14px;color:var(--mut);list-style:none}
+details.settings>summary::-webkit-details-marker{display:none}
+details.settings>summary::before{content:"⚙︎ ";}
+details.settings[open]>summary{color:var(--txt);border-bottom:1px solid var(--line)}
+.set{padding:12px 14px;display:grid;gap:14px}
+.set h3{margin:0 0 6px;font-size:13.5px}
+.set .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.set .row input{flex:1 1 240px}
+.set ol{margin:0;padding-left:20px;font-size:13.5px;line-height:1.7}
+label.tog{display:inline-flex;gap:8px;align-items:center;cursor:pointer;font-size:14px}
+.drop{border:1.5px dashed var(--line);border-radius:var(--r);padding:12px 14px;color:var(--mut);text-align:center;font-size:13.5px}
+.drop.over{border-color:var(--acc);color:var(--txt);background:rgba(122,162,255,.08)}
+code{background:#0f1116;padding:2px 6px;border-radius:6px;word-break:break-all;font-size:12.5px}
+
+/* 보드 */
+.colnav{display:none}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:1400px;margin:16px auto 60px;padding:0 20px;align-items:start}
+.col{min-width:0;border-radius:var(--r);padding:0;display:flex;flex-direction:column;gap:10px;min-height:200px}
+.col.over{outline:2px dashed var(--acc);outline-offset:6px}
+.col h2{font-size:14px;margin:0;padding:0 2px 6px;border-bottom:2px solid var(--line);display:flex;justify-content:space-between;align-items:baseline}
+.col[data-status=learn] h2{border-color:var(--rec)}
+.col h2 small{font-weight:600;color:var(--mut);font-size:12.5px}
+.cards{display:flex;flex-direction:column;gap:10px}
+
+.card{position:relative;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:var(--r);overflow:hidden;cursor:grab}
+.card[data-p=게임]{border-left-color:var(--p-게임)}.card[data-p=릴스]{border-left-color:var(--p-릴스)}.card[data-p=앱]{border-left-color:var(--p-앱)}.card[data-p=웹]{border-left-color:var(--p-웹)}.card[data-p=도구]{border-left-color:var(--p-도구)}
+.card.filedrop{outline:2px dashed var(--rec)}
+.top{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;padding:10px 12px 8px}
+.card.yt .top{grid-template-columns:128px minmax(0,1fr)}
+.thumb{aspect-ratio:4/5;border-radius:8px;background:#2a2f3c center/cover no-repeat;position:relative;overflow:hidden}
+.card.yt .thumb{aspect-ratio:16/10}
+.thumb .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:11px;padding:6px;text-align:center}
+.meta{min-width:0;display:flex;flex-direction:column;gap:3px}
+.meta b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-weight:700;font-size:14.5px;line-height:1.4}
+.meta .by{font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.badge,.kind,.cost{font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:6px;background:var(--surface2);color:var(--mut);white-space:nowrap}
+.badge.run{background:var(--rec);color:#2a1a00}.badge.done{background:rgba(79,209,139,.16);color:var(--ok)}.badge.error{background:rgba(255,107,107,.16);color:var(--bad)}.badge.ask{background:rgba(122,162,255,.18);color:var(--acc)}
+.kind.k-추천{background:rgba(79,209,139,.16);color:var(--ok)}
+.cost{font-weight:600}
+.purp{display:flex;gap:6px;overflow-x:auto;padding:0 12px 8px;scrollbar-width:none}
+.purp::-webkit-scrollbar{display:none}
+.purp button{flex:0 0 auto;font-size:12.5px;font-weight:600;color:var(--mut);background:transparent;border:1px solid var(--line);border-radius:99px;padding:4px 11px;cursor:pointer;min-height:30px}
+.purp button[aria-pressed=true]{color:#15171d;border-color:transparent}
+.purp button[aria-pressed=true][data-purpose=게임]{background:var(--p-게임)}.purp button[aria-pressed=true][data-purpose=릴스]{background:var(--p-릴스)}.purp button[aria-pressed=true][data-purpose=앱]{background:var(--p-앱)}.purp button[aria-pressed=true][data-purpose=웹]{background:var(--p-웹)}.purp button[aria-pressed=true][data-purpose=도구]{background:var(--p-도구)}
+.brief{margin:0 12px 8px;font-size:13.5px;line-height:1.6;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.brief.tool{color:var(--mut);-webkit-line-clamp:3;border-left:2px solid var(--p-도구);padding-left:8px}
+.ask{display:grid;gap:6px;padding:0 12px 10px}
+.ask button{text-align:left;font-size:14px;font-weight:700;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;min-height:44px}
+.ask button small{display:block;font-weight:500;color:var(--mut);font-size:12px;margin-top:1px}
+.ask button[data-act=learn_style]{border-color:rgba(255,176,46,.5)}
+.ask button[data-act=install_prep]{border-color:rgba(246,135,179,.5)}
+.ask button.quiet{background:transparent}
+.ask button:disabled{opacity:.5}
+.err{color:var(--bad);font-size:13px;padding:0 12px 8px}
+.acts{display:flex;flex-wrap:wrap;gap:4px 2px;padding:6px 8px 8px;border-top:1px solid var(--line)}
+.acts a,.acts button{font-size:13px;font-weight:600;color:var(--mut);background:none;border:0;border-radius:8px;padding:6px 8px;cursor:pointer;text-decoration:none;min-height:34px;display:inline-flex;align-items:center}
+.acts a:hover,.acts button:hover{color:var(--txt);background:var(--surface2)}
+.acts .go{color:var(--rec)}
+.more{align-self:center}
+
+/* 진행 표시 */
+.prog{margin:0 12px 10px;padding:10px 12px;border-radius:10px;background:rgba(255,176,46,.07);border:1px solid rgba(255,176,46,.35)}
+.prog .top{display:flex;justify-content:space-between;gap:2px 8px;font-size:13.5px;font-weight:700;padding:0;flex-wrap:wrap;grid-template-columns:none}
+.prog .top .el{font-variant-numeric:tabular-nums;color:var(--rec);white-space:nowrap}
+.prog .pbar{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:8px 0}
+.prog .pbar i{display:block;height:100%;border-radius:99px;background:var(--rec);transition:width .8s linear}
+.prog ol{list-style:none;margin:0;padding:0;font-size:13px;line-height:1.75}
+.prog li.done{opacity:.55}.prog li.now{font-weight:700}.prog li.wait{opacity:.45}
+.prog .spin{display:inline-block;width:10px;height:10px;border:2px solid var(--rec);border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-1px;margin-right:5px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.prog .note{font-size:12px;color:var(--mut);margin-top:4px}
+
+/* 설치 후보 · 보관함 */
+#tools,#archive{max-width:1400px;margin:16px auto 60px;padding:0 20px}
+.tools-intro{max-width:760px;line-height:1.65;font-size:14px;margin:0 0 6px}
+#tool-list,#archive-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;align-items:start}
+.tgroup{grid-column:1/-1;margin:18px 0 0;font-size:14px;padding-bottom:6px;border-bottom:2px solid var(--line)}
+.tool{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--p-도구);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.tool .t1{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.tool .t1 b{font-size:15.5px;margin-right:4px;word-break:break-all}.tool .t1 a{color:inherit;text-decoration-color:var(--line)}
+.pill{font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:6px;background:var(--surface2);color:var(--mut)}
+.pill.v-추천{background:rgba(79,209,139,.16);color:var(--ok)}.pill.v-보류{background:rgba(255,176,46,.14);color:var(--rec)}
+.pill.s-설치됨{background:var(--ok);color:#0b2a19}.pill.s-실패{background:rgba(255,107,107,.16);color:var(--bad)}.pill.s-확인됨{background:rgba(122,162,255,.18);color:var(--acc)}
+.tool .tx{font-size:13.5px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.tool .tx span{color:var(--mut);font-weight:700;margin-right:4px}
+.tool .src{font-size:12px;color:var(--mut)}
+.tool .btns{display:flex;flex-wrap:wrap;gap:6px}
+.tool .btns button{border:1px solid var(--line);background:var(--surface2);border-radius:10px;padding:8px 12px;font-size:13.5px;font-weight:700;cursor:pointer;min-height:42px;text-align:left}
+.tool .btns button small{display:block;font-weight:500;color:var(--mut);font-size:11.5px}
+.tool .btns button.go{background:var(--acc);border-color:var(--acc);color:#0d1430}.tool .btns button.go small{color:#24305c}
+.tool .btns button.danger{background:var(--rec);border-color:var(--rec);color:#2a1a00}
+.tool .btns button:disabled{opacity:.5}
+.plan{background:#191c24;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6}
+.plan code{display:block;background:#0f1116;border-radius:8px;padding:7px 9px;margin:6px 0 2px;white-space:pre-wrap;font-size:12px}
+.plan .why{color:var(--mut);font-size:12px}.plan ul{margin:4px 0;padding-left:18px}
+.plan .gh{font-size:12.5px;color:var(--mut)}.plan .gh b{color:var(--txt)}.plan .bad{color:var(--bad);font-weight:700}
+.tool details{font-size:12px}.tool pre{white-space:pre-wrap;word-break:break-all;max-height:200px;overflow:auto;background:#0f1116;padding:8px;border-radius:8px}
+.steps{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:0 12px 8px;font-size:13.5px;font-weight:700;color:var(--mut)}.steps .ok{color:var(--ok)}.steps em{font-style:normal;font-weight:500;font-size:12.5px}
+.arch-note{font-size:12px;color:var(--mut);padding:0 12px 8px}
+
+dialog{background:var(--surface);color:var(--txt);border:1px solid var(--line);border-radius:14px;max-width:min(760px,94vw);width:100%;max-height:86vh;padding:0}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface)}
+dialog .bd{padding:6px 18px 20px;overflow:auto;line-height:1.7}
+dialog h1,dialog h2,dialog h3{font-size:16px;margin:16px 0 6px}
+dialog h1::before{display:none}
+.toast{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--txt);color:var(--bg);font-weight:700;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;z-index:50}
+.toast.on{opacity:1}
+
+/* 폰 */
+@media (max-width:1100px){
+  header{padding:10px 14px 8px}
+  .tabs{margin-left:0;width:100%}
+  .tabs button{flex:1;padding:7px 8px;font-size:13.5px}
+  .wrap{padding:0 14px}
+  .colnav{display:flex;gap:2px;margin:14px 14px 0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:3px}
+  .colnav button{flex:1;border:0;background:none;color:var(--mut);font-weight:700;padding:8px 4px;border-radius:8px;min-height:40px;cursor:pointer}
+  .colnav button[aria-pressed=true]{background:var(--surface2);color:var(--txt)}
+  .board{grid-template-columns:1fr;padding:0 14px;margin-top:12px}
+  .board[data-show] .col{display:none}
+  .board[data-show=inbox] .col[data-status=inbox],.board[data-show=learn] .col[data-status=learn],.board[data-show=pass] .col[data-status=pass]{display:flex}
+  .col h2{display:none}
+  .card{cursor:default}
+  .card.yt .top{grid-template-columns:112px minmax(0,1fr)}
+  #tools,#archive{padding:0 14px}
+  #tool-list,#archive-list{grid-template-columns:1fr}
+  .board,#tools,#archive{max-width:720px;margin-left:auto;margin-right:auto}
+  .meta b{font-size:16.5px}
+  .meta .by{font-size:13.5px}
+  .brief{font-size:15.5px;line-height:1.65;-webkit-line-clamp:8}
+  .ask button{font-size:15.5px}
+  .ask button small{font-size:13px}
+  .acts a,.acts button{font-size:14px}
+  .top{grid-template-columns:104px minmax(0,1fr)}
+}
+/* 협업 */
+#collab{max-width:1100px;margin:0 auto;padding:0 20px 60px}
+.cstage{display:flex;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:3px;margin:12px 0;overflow-x:auto}
+.cstage button{flex:1;border:0;background:none;color:var(--mut);font-weight:700;padding:8px 10px;border-radius:8px;min-height:38px;cursor:pointer;white-space:nowrap}
+.cstage button[aria-pressed=true]{background:var(--surface2);color:var(--txt)}
+#collab-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
+.cc{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:8px}
+.cc.hi{border-left-color:var(--ok)}.cc.mid{border-left-color:var(--rec)}
+.cc .h{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center}
+.cc .av{width:52px;height:52px;border-radius:50%;background:#2a2f3c center/cover no-repeat}
+.cc .h b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cc .h span{font-size:12.5px;color:var(--mut)}
+.cc .sc{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.cc .nums{display:flex;flex-wrap:wrap;gap:4px}
+.cc .nums span{font-size:12px;font-weight:600;background:var(--surface2);border-radius:6px;padding:2px 8px;color:var(--mut)}
+.cc .nums span.y{color:var(--ok);background:rgba(79,209,139,.14)}
+.cc .bio{font-size:13px;white-space:pre-line;color:var(--txt);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.cc .mail{font-size:13px}
+.cc textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;color:inherit;font:inherit;font-size:13px;padding:6px 8px;min-height:38px;resize:vertical}
+.cc .st{display:flex;flex-wrap:wrap;gap:4px}
+.cc .st button{font-size:12.5px;font-weight:600;color:var(--mut);background:transparent;border:1px solid var(--line);border-radius:99px;padding:4px 10px;cursor:pointer;min-height:30px}
+.cc .st button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#0d1430}
+.cc .ft{display:flex;gap:4px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:6px}
+.cc .ft a,.cc .ft button{font-size:13px;font-weight:600;color:var(--mut);background:none;border:0;border-radius:8px;padding:6px 8px;cursor:pointer;text-decoration:none}
+.cc .ft a:hover,.cc .ft button:hover{color:var(--txt);background:var(--surface2)}
+@media (max-width:900px){#collab{padding:0 14px 60px}#collab-list{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <h1>레퍼런스 보드</h1>
+    <div class="tabs" role="group" aria-label="보기">
+      <button type="button" data-tab="youtube" aria-pressed="true">유튜브</button>
+      <button type="button" data-tab="instagram" aria-pressed="false">인스타</button>
+      <button type="button" data-tab="tools" aria-pressed="false">🧩 설치 후보</button>
+      <button type="button" data-tab="collab" aria-pressed="false" hidden>🤝 협업</button>
+      <button type="button" data-tab="archive" aria-pressed="false">보관함</button>
+    </div>
+  </div>
+  <div id="sub">불러오는 중</div>
+</header>
+
+<div class="wrap" id="controls">
+  <div class="addbar">
+    <input type="text" id="link" placeholder="유튜브·인스타 링크 붙여넣기" aria-label="링크 붙여넣기">
+    <select id="add-purpose" aria-label="어디에 쓸 영상인지"><option value="">목적 자동</option><option>게임</option><option>릴스</option><option>앱</option><option>웹</option><option value="도구">도구·스킬</option></select>
+    <button class="btn pri" type="button" id="add">넣기</button>
+  </div>
+  <details class="settings">
+    <summary>설정 · 재생목록 · API 키 · 폰 단축어</summary>
+    <div class="set">
+      <div id="bar-youtube">
+        <h3>유튜브 "레퍼런스" 재생목록</h3>
+        <div class="row"><input type="url" id="pl" placeholder="재생목록 주소 (일부 공개)" aria-label="재생목록 주소"><button class="btn" type="button" id="pl-save">저장</button><button class="btn" type="button" id="sync">지금 확인</button></div>
+        <label class="tog" style="margin-top:8px"><input type="checkbox" id="auto"> 재생목록에 넣으면 바로 훑어보기</label>
+      </div>
+      <div id="bar-instagram">
+        <h3>인스타 내보내기 파일</h3>
+        <div class="drop" id="drop">인스타 <b>내 정보 다운로드</b> zip을 여기 끌어다 놓으면 좋아요·저장한 게시물이 받은편지함에 들어와요. <b>레퍼런스</b> 컬렉션은 바로 배워 칸으로 가요.</div>
+      </div>
+      <div>
+        <h3>API 키</h3>
+        <div class="row"><input type="password" id="apikey" placeholder="Console API 키 (sk-ant-…)" aria-label="API 키" autocomplete="off"><button class="btn" type="button" id="apikey-save">키 저장</button></div>
+        <div class="muted small" id="apikey-state" style="margin-top:6px"></div>
+      </div>
+      <div>
+        <h3>폰 공유 단축어 "클로드 밥주기"</h3>
+  <p class="small" id="phone-warn" hidden>⚠️ 지금은 이 PC에서만 열려요. 폰에서 쓰려면 config.json의 <code>listen_host</code>를 <code>"0.0.0.0"</code>으로 바꾸고 보드를 다시 켜 주세요.</p>
+  <ol class="small">
+    <li><b>아이폰</b>: 단축어 앱 → ＋ → 이름 "클로드 밥주기" → ⓘ에서 <b>공유 시트에서 보기</b> 켜기 → 받는 항목은 URL·텍스트만.</li>
+    <li>동작 <b>URL</b> 추가 → 아래 주소를 붙여넣고 맨 끝에 <b>단축어 입력</b> 변수를 붙이기 → 동작 <b>URL 콘텐츠 가져오기</b> (방법 POST) → <b>알림 보기</b>.</li>
+    <li><b>갤럭시</b>: HTTP Shortcuts 앱 → 변수 <code>link</code> 만들기(공유로 받은 값 허용) → 새 단축어 이름 "클로드 밥주기", 주소는 아래 주소 끝에 <code>{link}</code>.</li>
+    <li><code id="share-url"></code> <button class="btn" type="button" id="copy-share">주소 복사</button></li>
+    <li>폰에서 보드 보기: <code id="phone-url"></code></li>
+  </ol>
+  <p class="small muted">집 밖에서도 쓰려면 PC와 폰에 Tailscale을 켜 두세요 (100.으로 시작하는 주소). 토큰은 비밀번호처럼 남에게 보여주지 마세요.</p>
+
+      </div>
+    </div>
+  </details>
+</div>
+
+<nav class="colnav" id="colnav" aria-label="칸 고르기">
+  <button type="button" data-col="inbox" aria-pressed="false">받은편지함</button>
+  <button type="button" data-col="learn" aria-pressed="true">배워</button>
+  <button type="button" data-col="pass" aria-pressed="false">패스</button>
+</nav>
+
+<section id="tools" hidden aria-label="설치 후보">
+  <p class="tools-intro muted">🧩 스킬 자세히 보기로 찾은 스킬·깃허브 도구가 여기 모여요. <b>설치 방법 확인</b>을 누르면 공식 저장소를 다시 보고 실행할 명령을 먼저 보여드려요. 명령을 읽고 <b>이대로 설치</b>를 두 번 눌러야 PC에 깔려요.</p>
+  <div id="tool-list"></div>
+</section>
+
+<section id="collab" hidden aria-label="협업 후보">
+  <p class="tools-intro muted">폰 인스타에서 계정 <b>프로필</b>을 열고 ⋯ → 공유 → <b>레퍼런스로 보내기</b>를 누르면 여기로 와요(게시물 링크는 영상 카드로 가요). 보드가 공개 프로필만 90초에 1명씩 천천히 읽어서 팔로워·평균 좋아요·최근 게시 수·애플워치 언급·바이오 이메일을 채우고 점수를 매겨요. 좋아요·팔로우·DM은 하지 않아요.</p>
+  <div class="addbar"><input type="text" id="collab-link" placeholder="인스타 프로필 링크나 @아이디" aria-label="인스타 프로필 링크"><button class="btn pri" type="button" id="collab-add">후보에 넣기</button></div>
+  <nav class="cstage" id="cstage" aria-label="단계"></nav>
+  <div id="collab-list"></div>
+</section>
+
+<section id="archive" hidden aria-label="보관함">
+  <p class="tools-intro muted">다 본 카드는 여기로 옮겨져요. 결과를 열어 보고 이틀 지난 것, "이걸로 충분"을 누르고 하루 지난 것, 패스한 지 일주일 된 것, 소개된 도구를 다 설치하거나 패스한 것이에요. 파일은 지우지 않아요. <b>꺼내기</b>를 누르면 원래 칸으로 돌아가고, 다시 자동으로 옮겨지지 않아요.</p>
+  <div id="archive-list"></div>
+</section>
+
+<main class="board" id="board" data-show="learn">
+  <section class="col" data-status="inbox" aria-labelledby="h-inbox"><h2 id="h-inbox">받은편지함 <small></small></h2><div class="cards"></div></section>
+  <section class="col" data-status="learn" aria-labelledby="h-learn"><h2 id="h-learn">배워 <small></small></h2><div class="cards"></div></section>
+  <section class="col" data-status="pass" aria-labelledby="h-pass"><h2 id="h-pass">패스 <small></small></h2><div class="cards"></div></section>
+</main>
+
+
+
+<dialog id="dlg"><div class="hd"><b id="dlg-title">제안</b><button class="btn" type="button" id="dlg-close">닫기</button></div><div class="bd" id="dlg-body"></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let tab = localStorage.getItem('ref-tab') || 'youtube';
+let data = { items: [], cfg: {} };
+let limit = { inbox: 120, learn: 200, pass: 60 };
+const JOB = { reading: '훑어보는 중', ask: '골라 주세요', queued_style: '편집 분석 대기', downloading: '받는 중', analyzing: '분해 중', proposing: '편집 평가 쓰는 중', queued_install: '스킬 조사 대기', installing: '스킬 조사 중', done: '완료', error: '막힘' };
+const usd = (v) => v ? '$' + (v < 0.1 ? v.toFixed(3) : v.toFixed(2)) : '';
+
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); }
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+async function api(path, body, headers = {}) {
+  const r = await fetch('api/' + path, body === undefined ? {} : { method: 'POST', body: typeof body === 'string' || body instanceof Blob || body instanceof ArrayBuffer ? body : JSON.stringify(body), headers: { 'Content-Type': 'application/json', ...headers } });
+  const t = await r.text(); let j; try { j = JSON.parse(t); } catch { j = t; }
+  if (!r.ok) throw new Error(j.error || t);
+  return j;
+}
+
+function setTab(t) {
+  if (!['youtube', 'instagram', 'tools', 'archive', 'collab'].includes(t)) t = 'youtube';
+  tab = t; localStorage.setItem('ref-tab', t);
+  document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === t)));
+  const boardTab = t === 'youtube' || t === 'instagram';
+  $('bar-youtube').hidden = t !== 'youtube' && boardTab; $('bar-instagram').hidden = t !== 'instagram' && boardTab;
+  $('controls').hidden = !boardTab; $('colnav').hidden = !boardTab;
+  $('board').hidden = !boardTab; $('tools').hidden = t !== 'tools'; $('archive').hidden = t !== 'archive'; $('collab').hidden = t !== 'collab';
+  render();
+}
+let showCol = localStorage.getItem('ref-col') || 'learn';
+function setCol(c) {
+  showCol = c; localStorage.setItem('ref-col', c); $('board').dataset.show = c;
+  document.querySelectorAll('#colnav [data-col]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.col === c)));
+}
+document.querySelectorAll('#colnav [data-col]').forEach(b => b.onclick = () => setCol(b.dataset.col));
+setCol(showCol);
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+
+function when(ts) { if (!ts) return ''; const d = new Date(ts * 1000); return `${d.getMonth() + 1}/${d.getDate()}`; }
+
+const FLOWS = {
+  style: { title: '🎬 편집·모션 배우기', steps: [['queued_style', '순서 기다리기', 0], ['downloading', '영상 받기', 25], ['analyzing', '화면 하나하나 분해', 90], ['proposing', '편집 평·릴스 제안 쓰기', 70]] },
+  install: { title: '🧩 스킬 자세히 보기', steps: [['queued_install', '순서 기다리기', 0], ['installing', '공식 저장소 찾아 읽고 기능·설치법 정리', 150]] },
+  read: { title: '🔎 훑어보기', steps: [['reading', '자막·설명 읽고 판정 쓰기', 30]] },
+};
+const flowOf = (job) => Object.values(FLOWS).find(f => f.steps.some(s => s[0] === job));
+const mmss = (t) => { t = Math.max(0, Math.floor(t)); return t >= 60 ? `${Math.floor(t / 60)}분 ${String(t % 60).padStart(2, '0')}초` : `${t}초`; };
+function progPct(it) {
+  const f = flowOf(it.job); if (!f) return 0;
+  const total = f.steps.reduce((a, s) => a + s[2], 0) || 1;
+  let acc = 0;
+  for (const [k, , est] of f.steps) {
+    if (k === it.job) { const inStep = Date.now() / 1000 - (it.job_at || it.asked_at || Date.now() / 1000); return Math.min(95, Math.round((acc + Math.min(inStep, est * 0.95)) / total * 100)); }
+    acc += est;
+  }
+  return 0;
+}
+function progress(it) {
+  const f = flowOf(it.job); if (!f) return '';
+  const idx = f.steps.findIndex(s => s[0] === it.job);
+  const ahead = it.job.startsWith('queued') ? data.items.filter(x => x.id !== it.id && (['reading', 'downloading', 'analyzing', 'proposing', 'installing'].includes(x.job) || (x.job && x.job.startsWith('queued') && (x.asked_at || 0) < (it.asked_at || 0)))).length : 0;
+  const since = it.job === 'reading' ? (it.job_at || 0) : (it.asked_at || it.job_at || 0);
+  const lis = f.steps.map(([k, label], i) => i < idx ? `<li class="done">✓ ${label}</li>` : i === idx ? `<li class="now"><span class="spin"></span>${label}${k.startsWith('queued') ? (ahead ? ` (앞에 ${ahead}개)` : ' (곧 시작)') : ''}</li>` : `<li class="wait">○ ${label}</li>`).join('');
+  return `<div class="prog" role="status" aria-live="polite"><div class="top"><span>${f.title}</span><span class="el" data-since="${since}">${since ? mmss(Date.now() / 1000 - since) : ''}</span></div>
+    <div class="pbar"><i data-pct style="width:${progPct(it)}%"></i></div><ol>${lis}</ol><div class="note">보통 ${mmss(f.steps.reduce((a, s) => a + s[2], 0))} 안팎 · 창을 닫아도 PC에서 계속 돌아가요</div></div>`;
+}
+setInterval(() => {
+  document.querySelectorAll('.prog .el[data-since]').forEach(e => { const t = +e.dataset.since; if (t) e.textContent = mmss(Date.now() / 1000 - t); });
+  document.querySelectorAll('.card').forEach(c => { const it = data.items.find(i => i.id === c.dataset.id); const b = c.querySelector('.prog .pbar i'); if (it && b) b.style.width = progPct(it) + '%'; });
+}, 1000);
+
+function card(it) {
+  const job = it.job ? `<span class="badge ${it.job === 'done' ? 'done' : it.job === 'error' ? 'error' : it.job === 'ask' ? 'ask' : 'run'}">${JOB[it.job] || it.job}</span>` : '';
+  const isTool = it.kind === '도구' || it.kind === '둘다';
+  const brief = (it.job === 'ask' || it.job === 'done') && it.brief ? `<div class="brief">${esc(it.brief)}</div>${isTool && it.tool_note ? `<div class="brief tool">🧩 ${esc(it.tool_name ? it.tool_name + ' · ' : '')}${esc(it.tool_note)}</div>` : ''}` : '';
+  const canAct = (it.job === 'ask' || it.job === 'done') && it.status !== 'archive';
+  const opts = [];
+  if (canAct && !it.did_style) opts.push(`<button type="button" data-act="learn_style">🎬 영상 배우기<small>편집 스타일 분해 + 평 · 약 $0.3~1</small></button>`);
+  if (canAct && !it.did_install_prep) opts.push(`<button type="button" data-act="install_prep">🧩 파밍<small>쓸 만한 스킬·깃허브를 찾아 설치 후보 탭에 쌓기 · 약 $0.5~1</small></button>`);
+  let left = '';
+  if (canAct && !it.did_style && it.farm_at) { const m = Math.max(0, Math.ceil((it.farm_at + 300 - Date.now() / 1000) / 60)); left = `<div class="steps"><em>⏱ ${m ? m + '분 안에 영상 배우기를 안 누르면 이 카드는 정리돼요' : '곧 정리돼요'}${' · 파밍한 건 설치 후보 탭에 남아요'}</em></div>`; }
+  const todo = left;
+  const ask = opts.length ? `<div class="ask">${opts.join('')}</div>` : '';
+  const img = it.thumb ? `style="background-image:url('${esc(it.thumb)}')"` : '';
+  const ph = it.thumb ? '' : `<div class="ph">${it.thumb_failed ? '썸네일 없음' : '썸네일 가져오는 중'}</div>`;
+  const LBL = { inbox: '받은편지함', learn: '배워', pass: '패스', archive: '보관' };
+  const moves = it.status === 'archive'
+    ? `<button type="button" data-move="${esc(it.prev_status || 'learn')}" class="go">꺼내기</button>`
+    : it.status === 'inbox' ? `<button type="button" data-move="learn" class="go">배워</button>` : '';
+  const kind = it.kind ? `<span class="kind k-${esc(it.install || it.kind)}">${esc(it.kind === '도구' || it.kind === '둘다' ? '도구 · ' + (it.install ? '설치 ' + it.install : '판정') : it.kind === '기타' ? '패스 추천' : '영상 기법')}</span>` : '';
+  const cost = it.cost_api ? `<span class="cost">크레딧 ${usd(it.cost_api)}</span>` : it.cost ? `<span class="cost">구독 ${usd(it.cost)}</span>` : '';
+  const purp = it.status === 'learn' ? `<div class="purp" role="group" aria-label="어디에 쓸 영상인가요">${['게임', '릴스', '앱', '웹', '도구'].map(p => `<button type="button" data-purpose="${p}" aria-pressed="${it.purpose === p}">${{ 게임: '🎮 게임', 릴스: '🎬 릴스', 앱: '📱 앱', 웹: '🌐 웹', 도구: '🧩 도구·스킬' }[p]}</button>`).join('')}</div>` : '';
+  const arch = it.status === 'archive' ? `<div class="arch-note">${esc(it.archived_reason || '')} · ${when(it.archived_at)} 보관</div>` : '';
+  return `<article class="card ${it.src === 'youtube' ? 'yt' : ''}" draggable="true" tabindex="0" data-id="${esc(it.id)}" data-p="${esc(it.purpose || '')}" aria-label="${esc(it.title || it.author || it.url)}">
+    <div class="top"><div class="thumb" ${img}>${ph}</div>
+      <div class="meta"><b>${esc(it.title || '(제목 없음)')}</b><span class="by">${esc(it.author || '')} · ${when(it.liked_at || it.added)}</span><div class="tags">${job}${kind}${cost}</div></div></div>
+    ${brief}${todo}${progress(it)}${ask}${arch}
+    ${it.job === 'error' ? `<div class="err">${esc(it.error)}</div>` : ''}
+    <div class="acts">${it.url ? `<a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">원본</a>` : ''}
+      ${it.job === 'done' || it.job === 'ask' ? `<button type="button" data-show>${it.did_style || it.did_install_prep ? '결과 보기' : '판정 보기'}</button>${it.job === 'done' ? '<button type="button" data-open>폴더</button>' : ''}` : ''}
+      ${it.job === 'error' ? '<button type="button" data-retry>다시</button>' : ''}${moves}</div></article>`;
+}
+
+const VORD = { 추천: 0, 검토: 1, 보류: 2, 불필요: 3 };
+const TGROUPS = [['진행', ['확인중', '확인됨', '설치중', '실패']], ['설치 후보', ['후보']], ['설치됨', ['설치됨']], ['패스', ['패스']]];
+let armed = '';
+function toolCard(t) {
+  const st = t.status || '후보';
+  const repo = t.repo ? `<a href="${esc(t.repo)}" target="_blank" rel="noopener noreferrer">${esc(t.name)}</a>` : esc(t.name);
+  const head = `<div class="t1"><b>${repo}</b>${t.verdict ? `<span class="pill v-${esc(t.verdict)}">판단 ${esc(t.verdict)}</span>` : ''}<span class="pill s-${esc(st)}">${esc(st)}</span>${t.cost ? `<span class="muted small">구독 ${usd(t.cost)}</span>` : ''}</div>`;
+  const body = `${t.what ? `<div class="tx"><span>하는 일</span> ${esc(t.what)}</div>` : ''}${t.use ? `<div class="tx"><span>우리한테</span> ${esc(t.use)}</div>` : ''}${t.note ? `<div class="tx"><span>메모</span> ${esc(t.note)}</div>` : ''}`;
+  const src = (t.sources || []).length ? `<div class="src">출처 영상: ${t.sources.map(x => esc(x.title || x.id)).join(' · ')}</div>` : '';
+  let extra = '', btns = [];
+  const running = st === '확인중' || st === '설치중';
+  if (running) {
+    const since = t.job_at || t.asked_at || 0;
+    const label = st === '확인중' ? '공식 저장소 읽고 설치 명령 정리' : (t.step ? '명령 실행 ' + t.step : '설치 명령 실행');
+    extra = `<div class="prog" role="status"><div class="top"><span>${st === '확인중' ? '🔍 설치 방법 확인' : '⚙️ PC에 설치'}</span><span class="el" data-since="${since}">${since ? mmss(Date.now() / 1000 - since) : ''}</span></div>
+      <div class="pbar"><i style="width:${Math.min(95, Math.round((Date.now() / 1000 - since) / (st === '확인중' ? 120 : 180) * 100))}%"></i></div><ol><li class="now"><span class="spin"></span>${esc(label)}</li></ol><div class="note">보통 1~3분 · 창을 닫아도 PC에서 계속 돌아가요</div></div>`;
+  }
+  const pl = t.plan;
+  if (pl && (st === '확인됨' || st === '실패')) {
+    const g = pl.gh || {};
+    const ghl = g.full_name ? `<div class="gh">깃허브 확인: <b>${esc(g.full_name)}</b> · ★${(g.stars || 0).toLocaleString()} · ${esc(g.license || '라이선스?')} · 최근 업데이트 ${esc(g.pushed || '?')}${g.archived ? ' · <span class="bad">보관됨(더 이상 관리 안 함)</span>' : ''}${g.fork ? ' · <span class="bad">포크 저장소</span>' : ''}</div>` : `<div class="gh bad">깃허브에서 저장소를 직접 확인하지 못했어요${g.error ? ' (' + esc(g.error) + ')' : ''}</div>`;
+    extra += `<div class="plan">${ghl}<div>${pl.repo_ok ? '✅' : '⚠️'} ${esc(pl.repo_note || '')}</div>
+      ${pl.steps.length ? `<div style="margin-top:6px"><b>PC에서 실행할 명령 ${pl.steps.length}개</b>${pl.steps.map((x, i) => `<code>${i + 1}. ${esc(x.cmd)}</code><div class="why">${esc(x.why)}</div>`).join('')}</div>` : '<div class="bad" style="margin-top:6px">보드가 자동으로 실행할 수 있는 명령이 없어요. 아래 직접 할 일을 봐 주세요.</div>'}
+      ${pl.manual.length ? `<div style="margin-top:6px"><b>직접 하실 일</b><ul>${pl.manual.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+      ${pl.warn ? `<div>⚠️ ${esc(pl.warn)}</div>` : ''}${pl.after ? `<div>설치 후: ${esc(pl.after)}</div>` : ''}</div>`;
+  }
+  if (t.error) extra += `<div class="err">${esc(t.error)}</div>`;
+  if (t.log_tail && st === '설치됨') extra += `<details><summary>설치 기록</summary><pre>${esc(t.log_tail)}</pre></details>`;
+  if (st === '후보') btns.push(`<button class="go" data-tact="plan">🔍 설치 방법 확인<br><small>공식 저장소 확인 · 약 $0.2~0.5</small></button>`, `<button data-tact="pass">패스</button>`, `<button data-tact="mark_installed">이미 깔았어요</button>`);
+  if (pl && (st === '확인됨' || st === '실패') && pl.steps.length) btns.push(armed === t.key ? `<button class="danger" data-tact="install">정말 설치할까요? 한 번 더 누르기</button>` : `<button class="go" data-tact="arm">✅ 이대로 설치</button>`);
+  if (st === '확인됨' || st === '실패') btns.push(`<button data-tact="plan">다시 확인</button>`, `<button data-tact="pass">패스</button>`);
+  if (st === '확인됨' && !pl?.steps.length) btns.push(`<button data-tact="mark_installed">직접 깔았어요</button>`);
+  if (st === '패스' || st === '설치됨') btns.push(`<button data-tact="reset">후보로 되돌리기</button>`);
+  return `<article class="tool" data-key="${esc(t.key)}">${head}${body}${src}${extra}${btns.length ? `<div class="btns">${btns.join('')}</div>` : ''}</article>`;
+}
+function renderTools() {
+  const ts = (data.tools || []).slice().sort((a, b) => (VORD[a.verdict] ?? 1) - (VORD[b.verdict] ?? 1) || (a.name || '').localeCompare(b.name || ''));
+  const html = TGROUPS.map(([g, sts]) => { const l = ts.filter(t => sts.includes(t.status || '후보') && ((t.status || '후보') !== '후보' || t.verdict === '추천')); return l.length ? `<h2 class="tgroup">${g} <small class="muted">${l.length}개</small></h2>` + l.map(toolCard).join('') : ''; }).join('');
+  $('tool-list').innerHTML = html || '<p class="muted small">아직 없어요. 영상 카드에서 🧩 파밍을 누르면 추천하는 것만 여기 쌓여요.</p>';
+}
+$('tool-list').addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-tact]'); if (!b) return;
+  const key = b.closest('.tool').dataset.key; const act = b.dataset.tact;
+  if (act === 'arm') { armed = key; renderTools(); setTimeout(() => { if (armed === key) { armed = ''; renderTools(); } }, 8000); return; }
+  const t = (data.tools || []).find(x => x.key === key);
+  b.closest('.btns').querySelectorAll('button').forEach(x => x.disabled = true);
+  try {
+    await api('tool', { key, action: act, confirm: act === 'install' ? t?.plan?.id : undefined });
+    armed = '';
+    if (t && act === 'plan') { t.status = '확인중'; t.asked_at = t.job_at = Date.now() / 1000; }
+    if (t && act === 'install') { t.status = '설치중'; t.asked_at = t.job_at = Date.now() / 1000; t.error = ''; }
+    renderTools();
+    toast({ plan: '공식 저장소를 확인하고 있어요. 명령을 먼저 보여드릴게요', install: 'PC에 설치를 시작했어요', pass: '패스했어요', reset: '후보로 돌렸어요', mark_installed: '설치됨으로 표시했어요' }[act] || '');
+  } catch (err) { toast(err.message); }
+  load();
+});
+
+const CST = ['후보', '연락함', '답장', '수락', '게시', '패스'];
+let cstage = localStorage.getItem('ref-cstage') || '후보';
+const n = (v) => (v || 0).toLocaleString('ko-KR');
+function collabCard(c) {
+  const sc = c.score || 0;
+  const av = c.thumb ? `style="background-image:url('${esc(c.thumb)}')"` : '';
+  const state = c.error ? `<span class="badge error">${esc(c.error)}</span>` : !c.fetched ? '<span class="badge run">프로필 읽는 중</span>' : c.private ? '<span class="badge error">비공개 계정</span>' : '';
+  const yt = c.platform === 'youtube';
+  const nums = c.fetched ? `<div class="nums">${yt ? '<span class="y">▶ 유튜브</span>' : ''}<span>${yt ? '구독자' : '팔로워'} ${n(c.followers)}</span>${yt ? '' : `<span>평균 좋아요 ${n(c.avg_likes)}</span><span>참여율 ${c.er || 0}%</span>`}${c.avg_views ? `<span>평균 조회 ${n(c.avg_views)}</span>` : ''}<span>30일 ${yt ? '영상' : '게시'} ${c.posts_30d || 0}</span>${c.watch ? '<span class="y">⌚ 애플워치 언급</span>' : ''}${c.category ? `<span>${esc(c.category)}</span>` : ''}</div>` : '';
+  const mail = (c.emails || []).length ? `<div class="mail">✉️ ${c.emails.map(e => `<code>${esc(e)}</code>`).join(' ')}</div>` : (c.fetched ? `<div class="mail muted">${yt ? '채널 설명에 이메일 없음 (정보 탭에서 확인)' : '바이오에 이메일 없음'}</div>` : '');
+  return `<article class="cc ${sc >= 7 ? 'hi' : sc >= 5 ? 'mid' : ''}" data-key="${esc(c.key)}">
+    <div class="h"><div class="av" ${av}></div><div><b>${c.handle ? (c.handle.startsWith('@') ? '' : '@') + esc(c.handle) : '확인 중'}</b><span>${esc(c.name || '')}</span></div>${c.fetched && !c.private ? `<div class="sc" title="10점 만점 대략 점수">${sc}</div>` : ''}</div>
+    ${state}${nums}${c.bio ? `<div class="bio">${esc(c.bio)}</div>` : ''}${mail}
+    <div class="st" role="group" aria-label="단계">${CST.map(s => `<button type="button" data-cst="${s}" aria-pressed="${c.stage === s}">${s}</button>`).join('')}</div>
+    <textarea data-note placeholder="메모 (연락한 날, 답장 내용 등)" aria-label="메모">${esc(c.note || '')}</textarea>
+    <div class="ft"><a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${yt ? '채널' : '프로필'}</a>${c.ext_url ? `<a href="${esc(c.ext_url)}" target="_blank" rel="noopener noreferrer">${yt ? '인스타' : '바이오 링크'}</a>` : ''}${yt ? '' : '<button type="button" data-cact="refresh">다시 읽기</button>'}<button type="button" data-cact="delete">지우기</button></div></article>`;
+}
+function renderCollab() {
+  const cs = data.collabs || [];
+  $('cstage').innerHTML = CST.map(s => `<button type="button" data-cs="${s}" aria-pressed="${cstage === s}">${s} ${cs.filter(c => c.stage === s).length}</button>`).join('');
+  const list = cs.filter(c => c.stage === cstage).sort((a, b) => (b.score || 0) - (a.score || 0) || (b.added || 0) - (a.added || 0));
+  $('collab-list').innerHTML = list.length ? list.map(collabCard).join('') : `<p class="muted small">${cstage === '후보' ? '아직 없어요. 폰 인스타에서 프로필을 공유해 보내 주세요.' : '이 단계에는 아직 없어요.'}</p>`;
+}
+$('cstage').addEventListener('click', e => { const b = e.target.closest('[data-cs]'); if (!b) return; cstage = b.dataset.cs; localStorage.setItem('ref-cstage', cstage); renderCollab(); });
+async function collabAct(key, action, value) { try { await api('collab', { key, action, value }); } catch (err) { toast(err.message); } load(); }
+$('collab-list').addEventListener('click', e => {
+  const card = e.target.closest('.cc'); if (!card) return; const key = card.dataset.key;
+  const s = e.target.closest('[data-cst]'); if (s) { const c = (data.collabs || []).find(x => x.key === key); if (c) c.stage = s.dataset.cst; renderCollab(); toast(s.dataset.cst + '(으)로 옮겼어요'); return collabAct(key, 'stage', s.dataset.cst); }
+  const a = e.target.closest('[data-cact]'); if (!a) return;
+  if (a.dataset.cact === 'delete' && a.dataset.armed !== '1') { a.dataset.armed = '1'; a.textContent = '정말 지우기'; return; }
+  collabAct(key, a.dataset.cact);
+});
+$('collab-list').addEventListener('change', e => { const t = e.target.closest('[data-note]'); if (t) collabAct(t.closest('.cc').dataset.key, 'note', t.value); });
+$('collab-add').onclick = async () => {
+  let v = $('collab-link').value.trim(); if (!v) return;
+  if (/^@?[A-Za-z0-9_.]{1,30}$/.test(v)) v = 'https://www.instagram.com/' + v.replace(/^@/, '') + '/';
+  try { const r = await api('add?token=' + encodeURIComponent(data.share_token || '') + '&purpose=' + encodeURIComponent('협업'), v, { 'Content-Type': 'text/plain' }); toast(r.msg || '넣었어요'); $('collab-link').value = ''; } catch (err) { toast(err.message); }
+  load();
+};
+
+function render() {
+  const sub = `오늘 훑어봄 ${data.learned_today || 0}/${data.cfg.max_learn_per_day ?? '-'} · 구독 사용 오늘 ${usd(data.cost_today) || '$0'}, 이번 달 ${usd(data.cost_month) || '$0'} · API 크레딧 ${usd(data.credit_month) || '$0'} ` +
+    (data.yt_synced ? ` · 유튜브 확인 ${new Date(data.yt_synced * 1000).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}` : '');
+  $('sub').textContent = sub;
+  const tn = (data.tools || []).filter(t => (t.status || '후보') === '후보' && t.verdict === '추천').length;
+  document.querySelector('[data-tab=tools]').textContent = '🧩 설치 후보' + (tn ? ` (${tn})` : '');
+  if (tab === 'archive') { const ar = data.items.filter(i => i.status === 'archive').sort((a, b) => (b.archived_at || 0) - (a.archived_at || 0)); $('archive-list').innerHTML = ar.length ? ar.map(card).join('') : '<p class="muted small">아직 보관된 카드가 없어요.</p>'; return; }
+  const cn = (data.collabs || []).filter(c => c.stage === '후보' && c.fetched).length;
+  
+  if (tab === 'collab') { if (!document.querySelector('#collab-list textarea:focus')) renderCollab(); return; }
+  if (tab === 'tools') { if (!document.querySelector('.tool:hover') || document.querySelector('.tool .prog')) renderTools(); return; }
+  const mine = data.items.filter(i => i.src === tab);
+  const hideInbox = tab === 'youtube' && data.cfg.youtube_auto_learn && !mine.some(i => i.status === 'inbox');
+  document.querySelector('.col[data-status=inbox]').hidden = hideInbox;
+  document.querySelector('#colnav [data-col=inbox]').hidden = hideInbox; if (hideInbox && showCol === 'inbox') setCol('learn');
+  $('board').style.gridTemplateColumns = hideInbox && innerWidth > 900 ? 'repeat(2,minmax(0,1fr))' : '';
+  for (const col of document.querySelectorAll('.col')) {
+    const st = col.dataset.status;
+    let list = mine.filter(i => i.status === st);
+    list.sort((a, b) => st === 'learn' ? (b.moved || 0) - (a.moved || 0) : (b.liked_at || b.added) - (a.liked_at || a.added));
+    col.querySelector('h2 small').textContent = list.length + '개';
+    const nb = document.querySelector(`#colnav [data-col=${st}]`); if (nb) nb.textContent = { inbox: '받은편지함', learn: '배워', pass: '패스' }[st] + ' ' + list.length;
+    const shown = list.slice(0, limit[st]);
+    col.querySelector('.cards').innerHTML = shown.map(card).join('') +
+      (list.length > shown.length ? `<button class="btn more" type="button" data-more="${st}">더 보기 (${list.length - shown.length})</button>` : '') +
+      (list.length ? '' : `<p class="muted small">${st === 'inbox' ? (tab === 'instagram' ? '내 정보 다운로드 파일을 위에 끌어다 놓아 주세요' : '재생목록 주소를 넣으면 여기에 떠요') : st === 'learn' ? '카드를 여기로 끌어다 놓으면 먼저 훑어보고 뭘 할지 물어봐요' : '넘긴 영상은 여기 모여요'}</p>`);
+  }
+}
+
+async function load() {
+  try {
+    data = await api('items');
+    if (document.activeElement !== $('pl')) $('pl').value = data.cfg.youtube_playlist_url || '';
+    $('auto').checked = !!data.cfg.youtube_auto_learn;
+    $('apikey-state').textContent = data.api_key_bad ? '⚠️ 키가 틀려요. 다시 넣어 주세요 (지금은 구독 사용량으로 돌아가요)'
+      : data.api_paused ? '크레딧이 바닥나서 잠시 구독 사용량으로 돌아가는 중이에요'
+      : data.api_key_set ? '✅ 키 저장됨 · API 크레딧부터 쓰고, 바닥나면 구독 사용량으로 넘어가요' : '키가 없으면 구독 사용량으로 돌아가요';
+    const base = /^(localhost|127\.)/.test(location.hostname) ? `http://${(data.pc_ips || [])[0] || 'PC주소'}:${data.port}` : location.origin;
+    $('share-url').textContent = `${base}/api/add?token=${data.share_token}&url=`;
+    $('phone-url').textContent = `${base}/?token=${data.share_token}`;
+    $('phone-warn').hidden = data.listen_host !== '127.0.0.1';
+    if (!document.querySelector('.card:hover') && !dragging) render();
+  } catch (e) { $('sub').textContent = '보드에 연결하지 못했어요: ' + e.message; }
+}
+
+async function move(id, status) {
+  const it = data.items.find(i => i.id === id); if (it) { it.status = status; it.moved = Date.now() / 1000; render(); }
+  try { await api('move', { id, status }); } catch (e) { toast(e.message); }
+  load();
+}
+
+// 끌어다 놓기
+let dragging = null;
+document.addEventListener('dragstart', e => { const c = e.target.closest?.('.card'); if (!c) return; dragging = c.dataset.id; e.dataTransfer.setData('text/plain', dragging); e.dataTransfer.effectAllowed = 'move'; });
+document.addEventListener('dragend', () => { dragging = null; document.querySelectorAll('.over,.filedrop').forEach(x => x.classList.remove('over', 'filedrop')); });
+const hasFiles = (e) => [...(e.dataTransfer?.types || [])].includes('Files');
+for (const col of document.querySelectorAll('.col')) {
+  col.addEventListener('dragover', e => { e.preventDefault(); const c = e.target.closest('.card'); document.querySelectorAll('.filedrop').forEach(x => x.classList.remove('filedrop')); if (hasFiles(e) && c) c.classList.add('filedrop'); else col.classList.add('over'); });
+  col.addEventListener('dragleave', e => { if (!col.contains(e.relatedTarget)) col.classList.remove('over'); });
+  col.addEventListener('drop', async e => {
+    e.preventDefault(); col.classList.remove('over');
+    if (hasFiles(e)) {
+      const f = e.dataTransfer.files[0]; const c = e.target.closest('.card');
+      if (!/^video\//.test(f.type) && !/\.(mp4|mov|webm|mkv|m4v)$/i.test(f.name)) return toast('영상 파일만 놓을 수 있어요');
+      toast('영상 올리는 중…');
+      try { await api(`upload?id=${encodeURIComponent(c?.dataset.id || '')}&src=${tab}`, f, { 'Content-Type': 'application/octet-stream', 'X-Filename': encodeURIComponent(f.name) }); toast('배워 칸에 넣었어요'); } catch (err) { toast(err.message); }
+      return load();
+    }
+    const id = e.dataTransfer.getData('text/plain'); if (id) move(id, col.dataset.status);
+  });
+}
+
+// 인스타 내보내기 파일
+const drop = $('drop');
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+drop.addEventListener('drop', async e => {
+  e.preventDefault(); drop.classList.remove('over');
+  const f = e.dataTransfer.files[0]; if (!f) return;
+  toast('파일 읽는 중…');
+  try { const r = await api('import', f, { 'Content-Type': 'application/octet-stream', 'X-Filename': encodeURIComponent(f.name) }); toast(`링크 ${r.found}개 중 새로 ${r.new}개를 넣었어요` + (r.learn ? ` · 레퍼런스 컬렉션 ${r.learn}개는 배워 칸으로` : '')); } catch (err) { toast(err.message); }
+  load();
+});
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const c = b.closest('.card'); const id = c?.dataset.id;
+  if (b.dataset.move) return move(id, b.dataset.move);
+  if (b.dataset.more !== undefined && b.dataset.more) { limit[b.dataset.more] += 120; return render(); }
+  if (b.dataset.purpose) { if (b.getAttribute('aria-pressed') === 'true') return; b.disabled = true; try { await api('purpose', { id, purpose: b.dataset.purpose }); toast(b.dataset.purpose + ' 목적으로 다시 판단할게요'); } catch (err) { toast(err.message); } return load(); }
+  if (b.dataset.act) {
+    b.closest('.ask')?.querySelectorAll('button').forEach(x => x.disabled = true);
+    try {
+      await api('action', { id, action: b.dataset.act });
+      const it = data.items.find(i => i.id === id);
+      if (it && b.dataset.act !== 'enough') { it.job = b.dataset.act === 'learn_style' ? 'queued_style' : 'queued_install'; it.asked_at = it.job_at = Date.now() / 1000; render(); }
+      toast(b.dataset.act === 'enough' ? '완료로 표시했어요' : '시작했어요. 카드에 진행 상황이 떠요');
+    } catch (err) { toast(err.message); }
+    return load();
+  }
+  if (b.hasAttribute('data-retry')) { await api('retry', { id }).catch(err => toast(err.message)); return load(); }
+  if (b.hasAttribute('data-open')) { await api('open', { id }).catch(err => toast(err.message)); return; }
+  if (b.hasAttribute('data-show')) {
+    const it = data.items.find(i => i.id === id);
+    const r = await fetch('api/proposal?id=' + encodeURIComponent(id)); const md = await r.text();
+    $('dlg-title').textContent = it?.title || '제안';
+    $('dlg-body').innerHTML = mdToHtml(md); $('dlg').showModal();
+  }
+});
+$('dlg-close').onclick = () => $('dlg').close();
+
+function mdToHtml(md) {
+  const lines = esc(md).split('\n'); let out = '', list = false;
+  for (let l of lines) {
+    l = l.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>');
+    const h = l.match(/^(#{1,3})\s+(.*)/); const li = l.match(/^\s*(?:[-*]|\d+\.)\s+(.*)/);
+    if (li) { if (!list) { out += '<ul>'; list = true; } out += `<li>${li[1]}</li>`; continue; }
+    if (list) { out += '</ul>'; list = false; }
+    if (h) out += `<h${h[1].length + 1}>${h[2]}</h${h[1].length + 1}>`; else if (l.trim()) out += `<p>${l}</p>`;
+  }
+  return out + (list ? '</ul>' : '');
+}
+
+$('pl-save').onclick = async () => { try { await api('config', { youtube_playlist_url: $('pl').value }); toast('저장했어요. 확인하는 중…'); const r = await api('sync', {}); toast(r.msg); } catch (e) { toast(e.message); } load(); };
+$('auto').onchange = async () => { await api('config', { youtube_auto_learn: $('auto').checked }).catch(e => toast(e.message)); load(); };
+$('sync').onclick = async () => { toast('확인하는 중…'); try { const r = await api('sync', {}); toast(r.msg); } catch (e) { toast(e.message); } load(); };
+$('add').onclick = async () => { const v = $('link').value.trim(); if (!v) return; try { const r = await api('add?token=' + encodeURIComponent(data.share_token || '') + '&purpose=' + encodeURIComponent($('add-purpose').value), v, { 'Content-Type': 'text/plain' }); toast(r.msg); $('link').value = ''; } catch (e) { toast(e.message); } load(); };
+$('apikey-save').onclick = async () => { try { await api('config', { api_key: $('apikey').value }); $('apikey').value = ''; toast('저장했어요'); } catch (e) { toast(e.message); } load(); };
+$('link').addEventListener('keydown', e => { if (e.key === 'Enter') $('add').click(); });
+
+$('copy-share').onclick = () => {
+  const t = $('share-url').textContent; const ta = document.createElement('textarea');
+  ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+  document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, t.length);
+  let ok = false; try { ok = document.execCommand('copy'); } catch {}
+  ta.remove();
+  if (!ok && navigator.clipboard) navigator.clipboard.writeText(t).then(() => toast('주소를 복사했어요')).catch(() => toast('길게 눌러 직접 복사해 주세요'));
+  else toast(ok ? '주소를 복사했어요' : '길게 눌러 직접 복사해 주세요');
+};
+setTab(tab); load(); setInterval(load, 4000);
+</script>
+</body>
+</html>
