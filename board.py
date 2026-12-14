@@ -1075,7 +1075,7 @@ def tool_install(t):
             t["step"] = f"{i}/{len(plan['steps'])} {c[:80]}"
         persist()
         log("설치 실행:", c[:200])
-        p = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", c], cwd=str(TOOLS_DIR),
+        p = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", c], cwd=str(TOOLS_DIR),
                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900,
                            stdin=subprocess.DEVNULL, creationflags=NO_WINDOW, env=env)
         outp = (p.stdout or "") + (p.stderr or "")
